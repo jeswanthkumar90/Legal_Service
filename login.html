@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Receiver Login</title>
+  <style>
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      background: url("https://static.vecteezy.com/system/resources/thumbnails/027/662/789/small_2x/law-and-authority-lawyer-concept-judgment-gavel-hammer-in-court-courtroom-for-crime-judgement-legislation-and-judicial-decision-free-photo.jpg") no-repeat center center/cover;
+      font-family: Arial, sans-serif;
+      margin: 0;
+    }
+    .login-container {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      width: 350px;
+      text-align: center;
+      margin-right: 50px;
+    }
+    .login-container h2 { margin-bottom: 20px; color: #fff; }
+    .login-container input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.8);
+    }
+    .login-container button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      background: #4a90e2;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+    .login-container button:hover { background: #357abd; }
+    .login-container .links { margin-top: 15px; }
+    .login-container .links a { text-decoration: none; color: #fff; font-size: 14px; }
+    .error { color: red; font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="login-container">
+    <h2>Service Receiver Login</h2>
+    <form id="loginForm">
+      <input type="email" name="email" placeholder="Email Address" required>
+      <input type="password" name="password" placeholder="Password" required>
+      <button type="submit">Login</button>
+      <div id="error" class="error"></div>
+    </form>
+    <div class="links">
+      <p>Don't have an account? <a href="reciver.html">Sign Up</a></p>
+    </div>
+  </div>
+
+<script>
+const form = document.getElementById("loginForm");
+const errorDiv = document.getElementById("error");
+
+form.addEventListener("submit", async (e) => {
+  e.preventDefault(); 
+
+  const email = form.email.value.trim();
+  const password = form.password.value;
+
+  try {
+    const res = await fetch("/receiver-login", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ email, password })
+    });
+
+    const data = await res.json();
+
+    if (res.ok) {
+      window.location.href = data.redirect || "reciverhome.html";
+    } else {
+      errorDiv.textContent = data.message || "Login failed!";
+    }
+  } catch (err) {
+    errorDiv.textContent = "Network error!";
+  }
+});
+</script>
+</body>
+</html>

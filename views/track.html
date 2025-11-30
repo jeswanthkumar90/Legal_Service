@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Track Cases</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://images.shiksha.com/mediadata/images/articles/1539338935phpNwmpsc.jpeg") no-repeat center center/cover;
+      color: #fff;
+      min-height: 100vh;
+    }
+    h1 {
+      text-align: center;
+      margin: 20px 0;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.5);
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      padding: 20px;
+    }
+    .case-box {
+      background: #fff;
+      border-radius: 8px;
+      padding: 15px;
+      width: 260px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+    }
+    .case-box h3 {
+      margin: 10px 0;
+      color: #2c3e50;
+    }
+    .case-box p {
+      margin: 5px 0;
+      font-size: 0.9rem;
+      color: #555;
+    }
+    .track-btn {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .track-btn:hover {
+      background: #2878af;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Approved Appointments (Track)</h1>
+  <div class="container" id="trackContainer"></div>
+
+  <script>
+    async function loadApproved() {
+      try {
+        const res = await fetch("/api/approved-appointments", {
+          credentials: "include"  
+        });
+
+        if (res.status === 401) {
+          window.location.href = "/provider";
+          return;
+        }
+
+        if (!res.ok) {
+          console.error("API error while loading approved appointments:", res.status);
+          document.getElementById("trackContainer").innerHTML =
+            "<p>Unable to load approved appointments.</p>";
+          return;
+        }
+
+        const cases = await res.json();
+        console.log("Approved cases from server:", cases);
+
+        const container = document.getElementById("trackContainer");
+
+        if (!cases || !cases.length) {
+          container.innerHTML = "<p>No approved appointments to track.</p>";
+          return;
+        }
+
+        container.innerHTML = cases
+          .map(c => `
+            <div class="case-box">
+              <h3>${c.receiver_name}</h3>
+              <p><strong>Email:</strong> ${c.receiver_email}</p>
+              <p><strong>Phone:</strong> ${c.receiver_phone}</p>
+              <p><strong>Role:</strong> ${c.requested_role}</p>
+              <p><strong>Requested At:</strong> ${new Date(c.requested_at).toLocaleString()}</p>
+
+              <button class="track-btn" onclick="goToStatus(${c.id})">
+                Track
+              </button>
+            </div>
+          `)
+          .join("");
+      } catch (err) {
+        console.error("Error loading approved cases", err);
+        document.getElementById("trackContainer").innerHTML =
+          "<p>Error loading approved appointments.</p>";
+      }
+    }
+
+    function goToStatus(id) {
+      window.location.href = `/case-status?id=${id}`;
+    }
+
+    loadApproved();
+  </script>
+</body>
+</html>

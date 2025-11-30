@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Appointments</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://images.shiksha.com/mediadata/images/articles/1539338935phpNwmpsc.jpeg") no-repeat center center/cover;
+      min-height: 100vh;
+      color: #fff;
+      padding: 20px;
+    }
+    h1 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+    }
+    .appointment-box {
+      background-color: #fff;
+      color: #2f3640;
+      border-radius: 8px;
+      padding: 15px;
+      width: 250px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+      position: relative;
+    }
+    .appointment-box h3 {
+      margin: 10px 0;
+    }
+    .appointment-box p {
+      margin: 5px 0;
+      font-size: 0.9rem;
+      color: #555;
+    }
+    .approve-btn {
+      padding: 8px 12px;
+      background: #27ae60;
+      border: none;
+      color: white;
+      border-radius: 5px;
+      cursor: pointer;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    .approve-btn[disabled] {
+      background: #95a5a6;
+      cursor: default;
+    }
+  </style>
+</head>
+<body>
+  <h1>Appointments</h1>
+  <div class="container" id="appointmentsContainer"></div>
+
+<script>
+  async function approveAppointment(id, btn) {
+    try {
+      const res = await fetch(`/api/approve-appointment/${id}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+      });
+
+      if (!res.ok) {
+        const txt = await res.text();
+        console.error("Error approving appointment:", txt);
+        alert("Error approving appointment");
+        return;
+      }
+      btn.disabled = true;
+      btn.innerText = "Approved";
+
+    } catch (err) {
+      console.error("Approve error:", err);
+      alert("Network error while approving");
+    }
+  }
+  async function fetchAppointments() {
+    try {
+      const res = await fetch("/api/provider-appointments");
+
+      if (res.status === 401) {
+        window.location.href = "/provider";
+        return;
+      }
+
+      if (!res.ok) {
+        console.error("API error while loading appointments:", res.status);
+        document.getElementById("appointmentsContainer").innerHTML =
+          "<p>Unable to load appointments.</p>";
+        return;
+      }
+
+      const appointments = await res.json();
+      console.log("Appointments from server:", appointments);
+
+      const container = document.getElementById("appointmentsContainer");
+
+      if (!appointments || appointments.length === 0) {
+        container.innerHTML = "<p>No appointments yet.</p>";
+        return;
+      }
+
+      container.innerHTML = appointments.map(app => {
+        const isApproved = Number(app.is_approved) === 1;  
+
+        return `
+          <div class="appointment-box" id="app-${app.id}">
+            <h3>${app.receiver_name}</h3>
+            <p><strong>Email:</strong> ${app.receiver_email}</p>
+            <p><strong>Phone:</strong> ${app.receiver_phone}</p>
+            <p><strong>Requested Role:</strong> ${app.requested_role}</p>
+            <p><strong>Requested At:</strong> ${new Date(app.requested_at).toLocaleString()}</p>
+
+            <button class="approve-btn"
+              onclick="approveAppointment(${app.id}, this)"
+              ${isApproved ? "disabled" : ""}>
+              ${isApproved ? "Approved" : "Approve"}
+            </button>
+          </div>
+        `;
+      }).join("");
+
+    } catch (err) {
+      console.error("Error fetching appointments:", err);
+      document.getElementById("appointmentsContainer").innerHTML =
+        "<p>Error loading appointments.</p>";
+    }
+  }
+
+  fetchAppointments();
+</script>
+</body>
+</html>

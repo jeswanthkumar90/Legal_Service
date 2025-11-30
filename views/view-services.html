@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>View Services</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: url("https://static.vecteezy.com/system/resources/thumbnails/027/662/789/small_2x/law-and-authority-lawyer-concept-judgment-gavel-hammer-in-court-courtroom-for-crime-judgement-legislation-and-judicial-decision-free-photo.jpg") no-repeat center center/cover;
+            height: 100vh;
+            color: #fff;
+        }
+
+        h1 {
+            text-align: center;
+            margin-top: 40px;
+            color: #2f3640;
+            font-size: 2em;
+        }
+
+        #servicesList {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            padding: 20px;
+            list-style: none;
+            margin: 0 auto;
+            max-width: 1000px;
+        }
+
+        #servicesList li {
+            background-color: #fff;
+            margin: 10px;
+            padding: 15px 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+            font-size: 1.1em;
+            color: #2f3640;
+            transition: transform 0.2s, box-shadow 0.2s;
+            cursor: pointer;
+        }
+
+        #servicesList li:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .no-services {
+            color: #e84118;
+            font-weight: bold;
+            cursor: default;
+        }
+
+        @media (max-width: 600px) {
+            #servicesList li {
+                width: 90%;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <h1>Roles Available for You</h1>
+    <ul id="servicesList"></ul>
+
+    <script>
+        fetch("/api/receiver-roles")
+            .then(response => response.json())
+            .then(data => {
+                const list = document.getElementById("servicesList");
+                list.innerHTML = ''; 
+
+                if (data.length === 0 || data[0].role === "No roles available") {
+                    const li = document.createElement("li");
+                    li.textContent = "No roles available for your account.";
+                    li.classList.add('no-services');
+                    list.appendChild(li);
+                } else {
+                    data.forEach(item => {
+                        const li = document.createElement("li");
+                        li.textContent = item.role;
+                        li.addEventListener("click", () => {
+                            sessionStorage.setItem("selectedRole", item.role);
+                            window.location.href = "/request-service.html";
+                        });
+
+                        list.appendChild(li);
+                    });
+                }
+            })
+            .catch(err => {
+                console.error("Error fetching roles:", err);
+                const list = document.getElementById("servicesList");
+                const li = document.createElement("li");
+                li.textContent = "Error loading roles.";
+                li.classList.add('no-services');
+                list.appendChild(li);
+            });
+    </script>
+</body>
+</html>

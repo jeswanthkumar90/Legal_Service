@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Case Status (Receiver View)</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://images.shiksha.com/mediadata/images/articles/1539338935phpNwmpsc.jpeg") no-repeat center center/cover;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .box {
+      background: #fff;
+      max-width: 450px;
+      width: 90%;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+      color: #2c3e50;
+    }
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .stage {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0;
+      padding: 8px 10px;
+      background: #ecf0f1;
+      border-radius: 6px;
+    }
+    .stage-name {
+      font-weight: 600;
+    }
+    .status-label {
+      font-weight: bold;
+    }
+    .status-completed {
+      color: #27ae60;
+    }
+    .status-pending {
+      color: #e67e22;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Case Status</h2>
+
+  <div class="stage" data-stage="approved">
+    <span class="stage-name">Approved</span>
+    <span class="status-label status-pending">Pending</span>
+  </div>
+
+  <div class="stage" data-stage="pretrial">
+    <span class="stage-name">Pre-Trial</span>
+    <span class="status-label status-pending">Pending</span>
+  </div>
+
+  <div class="stage" data-stage="trial">
+    <span class="stage-name">Trial</span>
+    <span class="status-label status-pending">Pending</span>
+  </div>
+
+  <div class="stage" data-stage="judgment">
+    <span class="stage-name">Judgment</span>
+    <span class="status-label status-pending">Pending</span>
+  </div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const requestId = params.get("id");
+
+  if (!requestId) {
+    alert("No case selected");
+  }
+
+  async function loadStatus() {
+    try {
+      const res = await fetch(`/api/receiver-case-status/${requestId}`, {
+        credentials: "include"
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/receiver";
+        return;
+      }
+
+      if (!res.ok) {
+        console.error("Error loading receiver case status:", res.status);
+        return;
+      }
+
+      const status = await res.json();
+      console.log("Receiver case status:", status);
+
+      const map = {
+        approved: status.stage_approved,
+        pretrial: status.stage_pretrial,
+        trial: status.stage_trial,
+        judgment: status.stage_judgment,
+      };
+
+      document.querySelectorAll(".stage").forEach(stageDiv => {
+        const stageKey = stageDiv.getAttribute("data-stage");
+        const label = stageDiv.querySelector(".status-label");
+        const completed = map[stageKey] == 1;
+
+        if (completed) {
+          label.textContent = "Completed";
+          label.classList.remove("status-pending");
+          label.classList.add("status-completed");
+        } else {
+          label.textContent = "Pending";
+          label.classList.remove("status-completed");
+          label.classList.add("status-pending");
+        }
+      });
+    } catch (err) {
+      console.error("Error loading case status:", err);
+    }
+  }
+
+  loadStatus();
+</script>
+
+</body>
+</html>

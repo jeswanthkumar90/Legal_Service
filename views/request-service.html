@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Request a Service</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://static.vecteezy.com/system/resources/thumbnails/027/662/789/small_2x/law-and-authority-lawyer-concept-judgment-gavel-hammer-in-court-courtroom-for-crime-judgement-legislation-and-judicial-decision-free-photo.jpg") no-repeat center center/cover;
+      height: 100vh;
+      color: #fff;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    .provider-box {
+      background-color: #fff;
+      color: #2f3640;
+      border-radius: 8px;
+      padding: 15px;
+      margin: 10px;
+      display: inline-block;
+      width: 220px;
+      text-align: center;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    button {
+      margin-top: 10px;
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      background-color: #273c75;
+      color: #fff;
+      cursor: pointer;
+    }
+    button:disabled {
+      background-color: #7f8fa6;
+      cursor: not-allowed;
+    }
+  </style>
+</head>
+<body>
+  <h1>Request a Service</h1>
+  <div id="providers-container"></div>
+
+  <script>
+    async function fetchProviders() {
+      try {
+        const res = await fetch("/api/providers");
+        if (res.status === 401) {
+          alert("Please login as a receiver to see providers");
+          window.location.href = "/receiver";
+          return;
+        }
+        const providers = await res.json();
+        const container = document.getElementById("providers-container");
+        container.innerHTML = "";
+
+        if (providers.length === 0) {
+          container.innerHTML = "<p>No providers available at the moment.</p>";
+          return;
+        }
+
+        providers.forEach(provider => {
+          const div = document.createElement("div");
+          div.className = "provider-box";
+          div.innerHTML = `
+            <h3>${provider.fullname}</h3>
+            <p><strong>Email:</strong> ${provider.email}</p>
+            <p><strong>Phone:</strong> ${provider.phone}</p>
+            <p><strong>Role:</strong> ${provider.role}</p>
+            <button id="btn-${provider.id}" onclick="requestService(${provider.id})">Request</button>
+          `;
+          container.appendChild(div);
+        });
+      } catch (err) {
+        console.error(err);
+        alert("Error loading providers.");
+      }
+    }
+
+    async function requestService(providerId) {
+      const button = document.getElementById(`btn-${providerId}`);
+      button.disabled = true;
+      button.textContent = "Requesting...";
+
+      try {
+        const res = await fetch("/api/request-provider", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider_id: providerId })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          button.textContent = "Requested ✔";
+          alert(data.message);
+        } else {
+          button.disabled = false;
+          button.textContent = "Request";
+          alert(data.message || "Failed to send request.");
+        }
+      } catch (err) {
+        console.error(err);
+        button.disabled = false;
+        button.textContent = "Request";
+        alert("Error sending request.");
+      }
+    }
+
+    fetchProviders();
+  </script>
+</body>
+</html>

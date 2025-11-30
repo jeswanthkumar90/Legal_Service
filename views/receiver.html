@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Receiver Sign Up</title>
+  <style>
+    body {
+      height: 100vh;
+      display: flex;
+      justify-content: flex-end;
+      align-items: center;
+      background: url("https://static.vecteezy.com/system/resources/thumbnails/027/662/789/small_2x/law-and-authority-lawyer-concept-judgment-gavel-hammer-in-court-courtroom-for-crime-judgement-legislation-and-judicial-decision-free-photo.jpg") no-repeat center center/cover;
+      font-family: Arial, sans-serif;
+      margin: 0;
+    }
+
+    .signup-container {
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      width: 400px;
+      text-align: center;
+      margin-right: 50px;
+    }
+
+    .signup-container h2 { margin-bottom: 20px; color: #fff; }
+    .signup-container input {
+      width: 100%;
+      padding: 12px;
+      margin: 10px 0;
+      border: none;
+      border-radius: 8px;
+      outline: none;
+      background: rgba(255, 255, 255, 0.8);
+    }
+
+    .signup-container button {
+      width: 100%;
+      padding: 12px;
+      margin-top: 15px;
+      background: #4a90e2;
+      border: none;
+      color: white;
+      font-size: 16px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .signup-container button:hover { background: #357abd; }
+
+    .signup-container .links { margin-top: 15px; }
+    .signup-container .links a { text-decoration: none; color: #fff; font-size: 14px; }
+    .error { color: red; font-size: 14px; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <div class="signup-container">
+    <h2>Service Receiver Sign Up</h2>
+    <form id="signupForm">
+      <input type="text" name="fullname" placeholder="Full Name" required>
+      <input type="email" name="email" placeholder="Email Address" required>
+      <input type="tel" name="phone" placeholder="Phone Number" required>
+      <input type="password" id="password" name="password" placeholder="Password" required>
+      <input type="password" id="confirm-password" name="confirm-password" placeholder="Confirm Password" required>
+      <div class="error" id="error"></div>
+      <button type="submit">Sign Up</button>
+    </form>
+    <div class="links">
+      <p>Already have an account? <a href="login.html">Login</a></p>
+    </div>
+  </div>
+
+  <script>
+    const form = document.getElementById("signupForm");
+    const errorDiv = document.getElementById("error");
+
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault(); 
+
+      const fullname = form.fullname.value.trim();
+      const email = form.email.value.trim();
+      const phone = form.phone.value.trim();
+      const password = form.password.value;
+      const confirmPassword = form["confirm-password"].value;
+
+      if (password !== confirmPassword) {
+        errorDiv.textContent = "Passwords do not match!";
+        form.password.focus();
+        return;
+      }
+
+      try {
+        const res = await fetch("/receiver-signup", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ fullname, email, phone, password })
+        });
+
+        const data = await res.json();
+
+        if (res.ok) {
+          window.location.href = data.redirect || "reciverhome.html";
+        } else {
+          errorDiv.textContent = data.message || "Signup failed!";
+        }
+      } catch (err) {
+        errorDiv.textContent = "Network error!";
+      }
+    });
+  </script>
+</body>
+</html>

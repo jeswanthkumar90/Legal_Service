@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Request History</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://images.shiksha.com/mediadata/images/articles/1539338935phpNwmpsc.jpeg") no-repeat center center/cover;
+      min-height: 100vh;
+      color: #fff;
+    }
+    h1 {
+      text-align: center;
+      margin: 20px 0;
+      text-shadow: 0 2px 4px rgba(0,0,0,0.6);
+    }
+    .container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      padding: 20px;
+    }
+    .req-box {
+      background: #fff;
+      color: #2c3e50;
+      border-radius: 8px;
+      padding: 15px;
+      width: 280px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+    }
+    .req-box h3 {
+      margin: 10px 0;
+    }
+    .req-box p {
+      margin: 5px 0;
+      font-size: 0.9rem;
+      color: #555;
+    }
+    .status-label {
+      font-weight: bold;
+    }
+    .status-pending {
+      color: #e67e22;
+    }
+    .status-approved {
+      color: #27ae60;
+    }
+    .track-btn {
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: #3498db;
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      font-size: 0.9rem;
+    }
+    .track-btn:hover {
+      background: #2878af;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Your Request History</h1>
+  <div class="container" id="historyContainer"></div>
+
+<script>
+  async function loadHistory() {
+    try {
+      const res = await fetch("/api/receiver-requests", {
+        credentials: "include"
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/receiver";
+        return;
+      }
+
+      if (!res.ok) {
+        console.error("Error loading receiver requests:", res.status);
+        document.getElementById("historyContainer").innerHTML =
+          "<p>Unable to load request history.</p>";
+        return;
+      }
+
+      const requests = await res.json();
+      console.log("Receiver requests:", requests);
+
+      const container = document.getElementById("historyContainer");
+
+      if (!requests || requests.length === 0) {
+        container.innerHTML = "<p>No requests made yet.</p>";
+        return;
+      }
+
+      container.innerHTML = requests.map(req => {
+        const approved = req.is_approved == 1;
+        const statusText = approved ? "Approved" : "Pending";
+        const statusClass = approved ? "status-approved" : "status-pending";
+
+        return `
+          <div class="req-box">
+            <h3>${req.provider_name}</h3>
+            <p><strong>Email:</strong> ${req.provider_email}</p>
+            <p><strong>Phone:</strong> ${req.provider_phone}</p>
+            <p><strong>Role:</strong> ${req.requested_role}</p>
+            <p><strong>Requested At:</strong> ${new Date(req.requested_at).toLocaleString()}</p>
+            <p>
+              <strong>Status:</strong>
+              <span class="status-label ${statusClass}">
+                ${statusText}
+              </span>
+            </p>
+            <button class="track-btn" onclick="goToStatus(${req.id})">
+              Track
+            </button>
+          </div>
+        `;
+      }).join("");
+    } catch (err) {
+      console.error("Error loading history:", err);
+      document.getElementById("historyContainer").innerHTML =
+        "<p>Error loading request history.</p>";
+    }
+  }
+
+  function goToStatus(id) {
+    window.location.href = `/receiver-case-status?id=${id}`;
+  }
+
+  loadHistory();
+</script>
+
+</body>
+</html>

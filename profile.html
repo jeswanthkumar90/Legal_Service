@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Provider Profile</title>
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      font-family: 'Roboto', sans-serif;
+      background: #f5f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+    .profile-card {
+      background: #fff;
+      padding: 40px;
+      border-radius: 15px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      width: 400px;
+      text-align: center;
+    }
+    .profile-card h1 {
+      margin-bottom: 10px;
+      font-size: 28px;
+      color: #333;
+    }
+    .profile-card h3 {
+      margin-bottom: 20px;
+      font-weight: 400;
+      color: #777;
+    }
+    .info {
+      text-align: left;
+      margin: 20px 0;
+    }
+    .info p {
+      font-size: 16px;
+      color: #555;
+      margin: 10px 0;
+    }
+    .info p span {
+      font-weight: 600;
+      color: #333;
+    }
+    .btn-logout {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 10px 20px;
+      background-color: #007BFF;
+      color: #fff;
+      font-weight: 500;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      text-decoration: none;
+    }
+    .btn-logout:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-card">
+    <h1 id="providerName">Provider Name</h1>
+    <h3 id="providerRole">Role</h3>
+    <div class="info">
+      <p><span>Email:</span> <span id="providerEmail"></span></p>
+      <p><span>Phone:</span> <span id="providerPhone"></span></p>
+    </div>
+    <a href="/provider-logout" class="btn-logout">Logout</a>
+  </div>
+
+  <script>
+    async function loadProfile() {
+      try {
+        const res = await fetch("/api/provider-profile");
+        if (res.status !== 200) throw new Error("Failed to fetch provider profile");
+
+        const provider = await res.json();
+        document.getElementById("providerName").innerText = provider.fullname;
+        document.getElementById("providerRole").innerText = provider.role;
+        document.getElementById("providerEmail").innerText = provider.email;
+        document.getElementById("providerPhone").innerText = provider.phone;
+      } catch (err) {
+        console.error(err);
+        alert("Failed to load profile. Please login again.");
+        window.location.href = "/provider";
+      }
+    }
+
+    loadProfile();
+  </script>
+</body>
+</html>

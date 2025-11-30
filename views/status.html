@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Case Status</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://images.shiksha.com/mediadata/images/articles/1539338935phpNwmpsc.jpeg") no-repeat center center/cover;
+      color: #fff;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .box {
+      background: #fff;
+      max-width: 450px;
+      width: 90%;
+      margin: auto;
+      padding: 20px;
+      border-radius: 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+      color: #2c3e50;
+    }
+
+    h2 {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .stage {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 8px 0;
+      padding: 8px 10px;
+      background: #ecf0f1;
+      border-radius: 6px;
+    }
+
+    .stage span.label {
+      font-weight: 500;
+    }
+
+    .done-btn {
+      padding: 5px 10px;
+      border: none;
+      border-radius: 4px;
+      background: #27ae60;
+      color: #fff;
+      cursor: pointer;
+      font-size: 0.85rem;
+    }
+
+    .done-btn:hover {
+      background: #1f8b4b;
+    }
+
+    .ok-label {
+      font-weight: bold;
+      color: #27ae60;
+    }
+
+    .error-msg {
+      text-align: center;
+      color: #e74c3c;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <h2>Case Status</h2>
+
+  <div class="stage" data-stage="approved">
+    <span class="label">Approved</span>
+    <button class="done-btn">Done</button>
+  </div>
+
+  <div class="stage" data-stage="pretrial">
+    <span class="label">Pre-Trial</span>
+    <button class="done-btn">Done</button>
+  </div>
+
+  <div class="stage" data-stage="trial">
+    <span class="label">Trial</span>
+    <button class="done-btn">Done</button>
+  </div>
+
+  <div class="stage" data-stage="judgment">
+    <span class="label">Judgment</span>
+    <button class="done-btn">Done</button>
+  </div>
+
+  <div id="errorMsg" class="error-msg"></div>
+</div>
+
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const requestId = params.get("id");
+  const errorDiv = document.getElementById("errorMsg");
+
+  if (!requestId) {
+    alert("No case selected");
+    window.location.href = "/track";
+  }
+
+  async function loadStatus() {
+    try {
+      const res = await fetch(`/api/case-status/${requestId}`);
+
+      if (res.status === 401) {
+        window.location.href = "/provider";
+        return;
+      }
+
+      if (!res.ok) {
+        console.error("Failed to load case status:", res.status);
+        errorDiv.textContent = "Unable to load case status.";
+        return;
+      }
+
+      const status = await res.json();
+
+      const map = {
+        approved: status.stage_approved,
+        pretrial: status.stage_pretrial,
+        trial: status.stage_trial,
+        judgment: status.stage_judgment,
+      };
+
+      document.querySelectorAll(".stage").forEach(stageDiv => {
+        const stageKey = stageDiv.getAttribute("data-stage");
+        const isDone = map[stageKey];
+        const btn = stageDiv.querySelector(".done-btn");
+
+        if (isDone && btn) {
+          const span = document.createElement("span");
+          span.className = "ok-label";
+          span.innerText = "OK";
+          btn.replaceWith(span);
+        }
+      });
+    } catch (err) {
+      console.error("Error loading case status:", err);
+      errorDiv.textContent = "Error loading case status.";
+    }
+  }
+
+  async function markDone(stageKey, btn) {
+    try {
+      const res = await fetch(`/api/case-status/${requestId}`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ stage: stageKey }),
+      });
+
+      if (res.status === 401) {
+        window.location.href = "/provider";
+        return;
+      }
+
+      if (!res.ok) {
+        console.error("Failed to update stage:", res.status);
+        alert("Error updating stage");
+        return;
+      }
+
+      const span = document.createElement("span");
+      span.className = "ok-label";
+      span.innerText = "OK";
+      btn.replaceWith(span);
+    } catch (err) {
+      console.error("Error updating stage:", err);
+      alert("Error updating stage");
+    }
+  }
+  document.querySelectorAll(".done-btn").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const stageDiv = btn.closest(".stage");
+      const stageKey = stageDiv.getAttribute("data-stage");
+      markDone(stageKey, btn);
+    });
+  });
+  loadStatus();
+</script>
+
+</body>
+</html>

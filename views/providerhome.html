@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Service Provider Home</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://images.shiksha.com/mediadata/images/articles/1539338935phpNwmpsc.jpeg") no-repeat center center/cover;
+      color: #fff;
+    }
+
+    header {
+      background: rgba(0, 0, 0, 0.7);
+      padding: 15px 40px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 24px;
+      color: #4a90e2;
+    }
+
+    nav a {
+      margin-left: 20px;
+      text-decoration: none;
+      color: #fff;
+      font-size: 16px;
+      transition: color 0.3s;
+    }
+
+    nav a:hover {
+      color: #4a90e2;
+    }
+
+    .welcome-section {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+      height: 90vh;
+      padding-left: 50px;
+      background: rgba(0,0,0,0.6);
+    }
+
+    .welcome-section h2 {
+      font-size: 40px;
+      margin-bottom: 15px;
+    }
+
+    .welcome-section p {
+      font-size: 18px;
+      max-width: 600px;
+      line-height: 1.6;
+      margin-bottom: 25px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 15px;
+    }
+
+    .welcome-section button {
+      padding: 12px 25px;
+      background: #4a90e2;
+      border: none;
+      color: white;
+      font-size: 18px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+
+    .welcome-section button:hover {
+      background: #357abd;
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <h1>Provider Portal</h1>
+    <nav>
+      <a href="providerhome.html">Home</a>
+      <a href="profile.html">Profile</a>
+      <a href="appointments.html">Appointments</a>
+      <a href="starting.html">Logout</a>
+    </nav>
+  </header>
+
+  <section class="welcome-section">
+    <h2>Welcome, Service Provider!</h2>
+    <p>
+      Manage your legal services, update your profile, and connect with clients who need your expertise.
+      Here you can handle appointments, respond to service requests, and grow your professional presence online.
+    </p>
+     <div class="btn-row">
+      <button onclick="window.location.href='appointments.html'">View Appointments</button>
+      <button onclick="window.location.href='track.html'">Track</button>
+    </div>
+
+  </section>
+</body>
+</html>
+

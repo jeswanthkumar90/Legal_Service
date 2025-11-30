@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Request Service</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #f4f4f4;
+      margin: 0;
+      padding: 20px;
+    }body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: url("https://static.vecteezy.com/system/resources/thumbnails/027/662/789/small_2x/law-and-authority-lawyer-concept-judgment-gavel-hammer-in-court-courtroom-for-crime-judgement-legislation-and-judicial-decision-free-photo.jpg") no-repeat center center/cover;
+      height: 100vh;
+      color: #fff;
+    }
+    h1 {
+      text-align: center;
+      color: #333;
+    }
+    #providers-container {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      justify-content: center;
+      margin-top: 20px;
+    }
+    .provider-card {
+      background-color: #fff;
+      border-radius: 8px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+      padding: 15px;
+      width: 250px;
+      text-align: center;
+    }
+    .provider-card h3 {
+      margin: 10px 0 5px;
+    }
+    .provider-card p {
+      margin: 5px 0;
+      color: #555;
+    }
+    .request-btn {
+      margin-top: 10px;
+      padding: 8px 15px;
+      background-color: #007bff;
+      color: #fff;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+    }
+    .request-btn:hover {
+      background-color: #0056b3;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Request a Service</h1>
+  <div style="text-align:center; margin-bottom:20px;">
+    <label for="role-select">Select Role: </label>
+    <select id="role-select">
+      <option value="">-- Select Role --</option>
+    </select>
+  </div>
+
+  <div id="providers-container">
+  </div>
+
+  <script>
+    fetch("/api/receiver-roles")
+      .then(res => res.json())
+      .then(roles => {
+        const select = document.getElementById("role-select");
+        roles.forEach(roleObj => {
+          const option = document.createElement("option");
+          option.value = roleObj.role;
+          option.textContent = roleObj.role;
+          select.appendChild(option);
+        });
+      })
+      .catch(err => console.error("Error fetching roles:", err));
+    document.getElementById("role-select").addEventListener("change", function() {
+      const role = this.value;
+      const container = document.getElementById("providers-container");
+      container.innerHTML = "";
+
+      if (!role) return;
+
+      fetch(`/api/providers-by-role?role=${encodeURIComponent(role)}`)
+        .then(res => res.json())
+        .then(providers => {
+          if (providers.length === 0) {
+            container.innerHTML = "<p>No providers found for this role.</p>";
+            return;
+          }
+
+          providers.forEach(provider => {
+            const card = document.createElement("div");
+            card.className = "provider-card";
+
+            card.innerHTML = `
+              <h3>${provider.fullname}</h3>
+              <p><strong>Email:</strong> ${provider.email}</p>
+              <p><strong>Phone:</strong> ${provider.phone}</p>
+              <button class="request-btn">Request</button>
+            `;
+            card.querySelector(".request-btn").addEventListener("click", () => {
+              alert(`Request sent to ${provider.fullname}!`);
+            });
+
+            container.appendChild(card);
+          });
+        })
+        .catch(err => {
+          console.error("Error fetching providers:", err);
+          container.innerHTML = "<p>Error loading providers.</p>";
+        });
+    });
+  </script>
+</body>
+</html>
